@@ -2,6 +2,7 @@
 // one end card that reads as a win (all twelve crystals, and how long it took) or a game over.
 // The screens are plain HTML over the canvas; the game itself is three verbs: walk and look, break
 // and build with the hotbar, and flip gravity to walk the mirror world overhead.
+
 import * as THREE from '../vendor/three.module.js';
 import { BLOCK_NAME, HOTBAR } from './blocks.js';
 import { CRYSTALS, GRAVITY_FLIP, PALETTE, PLAYER } from './config.js';
@@ -9,6 +10,7 @@ import { createHud } from './hud.js';
 import { createPlayer } from './player.js';
 import { createSky } from './sky.js';
 import { createWorld } from './world.js';
+
 
 const canvas = document.getElementById('view');
 const title = document.getElementById('title');

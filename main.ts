@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier, DOSSIER_MAX_IMAGES, DOSSIER_MAX_BYTES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES } from './vendor/makefun-game.ts';
 import type { DossierCaps } from './vendor/makefun-game.ts';
 
+
 const here = fileURLToPath(new URL('.', import.meta.url));
 const GAME = join(here, 'game');
 
@@ -58,13 +59,13 @@ function listFiles(dir, prefix = '') {
 function importsOf(rel, text) {
   const refs = [];
   if (rel.endsWith('.js') || rel.endsWith('.mjs')) {
-    for (const m of text.matchAll(/(?:^|[\s;{(])(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]/g)) refs.push(m[1]);
-    for (const m of text.matchAll(/\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g)) refs.push(m[1]);
-    for (const m of text.matchAll(/^\s*import\s*['"]([^'"]+)['"]/gm)) refs.push(m[1]);
+    for (const m of text.matchAll(/(?:^|[\s;{(])(?:import|export)\s[^'"]*?from\s*["\']([^"\']+)["\']/g)) refs.push(m[1]);
+    for (const m of text.matchAll(/\bimport\s*\(\s*["\']([^"\']+)["\']\s*\)/g)) refs.push(m[1]);
+    for (const m of text.matchAll(/^\s*import\s*["\']([^"\']+)["\']/gm)) refs.push(m[1]);
   }
   if (rel.endsWith('.html')) {
-    for (const m of text.matchAll(/<script[^>]*\ssrc=[\"']([^\"']+)[\"']/g)) refs.push(m[1]);
-    for (const m of text.matchAll(/<link[^>]*\shref=[\"']([^\"']+)[\"']/g)) refs.push(m[1]);
+    for (const m of text.matchAll(/<script[^>]*\ssrc=["\']([^"\']+)["\']/g)) refs.push(m[1]);
+    for (const m of text.matchAll(/<link[^>]*\shref=["\']([^"\']+)["\']/g)) refs.push(m[1]);
   }
   return refs;
 }

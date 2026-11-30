@@ -2,6 +2,7 @@
 // textures anywhere: a block is a unit cube whose faces are coloured, so vendoring three.js is the
 // whole of the game's art budget.
 
+
 export const BLOCK = {
   GRASS: 0,
   DIRT: 1,

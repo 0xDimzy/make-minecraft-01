@@ -1,6 +1,7 @@
 // The sky: a big inverted sphere painted by a shader with a vertical gradient, from the dark blue at
 // the zenith through the pale horizon and on down into the void below. No texture, no reflection, no
 // network: one draw call, and the sun's direction puts a soft glow where the light comes from.
+
 import * as THREE from '../vendor/three.module.js';
 import { PALETTE } from './config.js';
 

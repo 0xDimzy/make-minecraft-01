@@ -1,6 +1,7 @@
 // Every number that shapes Skyfall Isles in one place. One block is the unit of length (a block is
 // a unit cube), the world is measured in blocks, and seconds are the unit of time.
 
+
 /** The one seed the whole world is generated from: islands, trees, clouds and crystals. */
 export const SEED = 20261130;
 

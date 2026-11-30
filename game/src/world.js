@@ -9,6 +9,7 @@
 // chunks and each chunk is baked into ONE merged BufferGeometry with hidden faces dropped, so a
 // chunk costs a single draw call however many blocks it holds. Editing a block rewrites only the
 // chunks that can see it.
+
 import * as THREE from '../vendor/three.module.js';
 import { BLOCK, BLOCK_COLOR } from './blocks.js';
 import { CRYSTALS, SEED, WORLD } from './config.js';
@@ -34,6 +35,7 @@ const FACES = [
 ];
 
 const MATERIAL = new THREE.MeshLambertMaterial({ vertexColors: true });
+
 
 /**
  * Generate the world and return it: the baked meshes grouped under `group`, plus the queries and

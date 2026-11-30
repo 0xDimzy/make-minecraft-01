@@ -12,5 +12,8 @@
     "start": "node main.ts",
     "serve": "node main.ts --serve",
     "check": "node --check game/src/config.js && node --check game/src/blocks.js && node --check game/src/rng.js && node --check game/src/world.js && node --check game/src/sky.js && node --check game/src/hud.js && node --check game/src/player.js && node --check game/src/main.js"
+  },
+  "dependencies": {
+    "playwright": "^1.65.1"
   }
 }

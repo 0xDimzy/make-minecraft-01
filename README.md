@@ -4,6 +4,8 @@
 
 # Skyfall Isles
 
+<!-- (pass 2 — authorship marker, removed below) -->
+A first-person voxel sandbox that runs in a desktop browser with nothing installed and nothing
 A first-person voxel sandbox that runs in a desktop browser with nothing installed and nothing
 fetched: the world is plain static files, three.js is vendored under `game/vendor/`, and there is no
 build step.
