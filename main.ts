@@ -63,8 +63,8 @@ function importsOf(rel, text) {
     for (const m of text.matchAll(/^\s*import\s*['"]([^'"]+)['"]/gm)) refs.push(m[1]);
   }
   if (rel.endsWith('.html')) {
-    for (const m of text.matchAll(/<script[^>]*\ssrc=["']([^"']+)["']/g)) refs.push(m[1]);
-    for (const m of text.matchAll(/<link[^>]*\shref=["']([^"']+)["']/g)) refs.push(m[1]);
+    for (const m of text.matchAll(/<script[^>]*\ssrc=[\"']([^\"']+)[\"']/g)) refs.push(m[1]);
+    for (const m of text.matchAll(/<link[^>]*\shref=[\"']([^\"']+)[\"']/g)) refs.push(m[1]);
   }
   return refs;
 }
