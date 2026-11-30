@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyfall Isles</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b9e2fb; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #hud {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    font: 12px/1.4 ui-monospace, "Cascadia Mono", Menlo, monospace; color: #eaf4ff;
+  }
+  #hud.hidden { display: none; }
+  #chips { position: absolute; top: 14px; left: 14px; display: flex; gap: 10px; }
+  .chip {
+    display: flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 9px;
+    background: #0d1b2acc; border: 1px solid #ffffff1f; box-shadow: 0 6px 18px #0006;
+    text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap;
+  }
+  .chip .k { color: #8fb6d8; font-size: 10px; }
+  .chip b { color: #fff; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
+  .chip .bar { display: block; width: 46px; height: 5px; border-radius: 3px; background: #ffffff22; overflow: hidden; }
+  .chip .bar i { display: block; height: 100%; width: 100%; background: #6fe0ff; transition: width 80ms linear; }
+  .chip .bar i.ready { background: #9df5b0; }
+  .chip .arrow { font-style: normal; font-size: 13px; width: 12px; text-align: center; color: #6fe0ff; }
+  .chip .arrow.flipped { color: #ffb36b; }
+  #hud-gravity.flipped { border-color: #ffb36b66; box-shadow: 0 0 18px #ffb36b33, 0 6px 18px #0006; }
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+  #crosshair::before, #crosshair::after {
+    content: ""; position: absolute; background: #fff; border-radius: 1px;
+    box-shadow: 0 0 3px #000a;
+  }
+  #crosshair::before { left: 50%; top: 2px; width: 2px; height: 14px; margin-left: -1px; }
+  #crosshair::after { top: 50%; left: 2px; height: 2px; width: 14px; margin-top: -1px; }
+  #hotbar {
+    position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+    display: flex; gap: 8px;
+  }
+  #hotbar .slot {
+    width: 54px; padding: 6px 5px 5px; border-radius: 8px; text-align: center;
+    background: #0d1b2acc; border: 1px solid #ffffff22; box-shadow: 0 6px 18px #0006;
+    transition: transform 90ms ease, border-color 90ms ease;
+  }
+  #hotbar .slot .sw { display: block; height: 18px; border-radius: 4px; margin-bottom: 4px; }
+  #hotbar .slot em { font-style: normal; font-size: 10px; color: #8fb6d8; }
+  #hotbar .slot small {
+    display: block; font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase; color: #c7d9ea;
+  }
+  #hotbar .slot.selected {
+    border-color: #9fd8ff; background: #16324ad9; transform: translateY(-5px);
+    box-shadow: 0 0 0 1px #9fd8ff55, 0 10px 22px #0007;
+  }
+  #title {
+    position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; gap: 18px;
+    padding: 24px; text-align: center; cursor: pointer; user-select: none;
+    background: linear-gradient(#1a2b45cc, #0d1524e6);
+    color: #f2f6ff; font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  }
+  #title.hidden { display: none; }
+  #title h1 {
+    margin: 0; font-size: clamp(24px, 5vw, 70px); letter-spacing: 0.12em;
+    text-shadow: 0 6px 0 #0b1220, 0 0 34px #7cd3ff88;
+  }
+  #title p { margin: 0; font-size: clamp(13px, 2vw, 20px); letter-spacing: 0.28em; color: #9fd8ff; text-transform: lowercase; }
+  #title small { color: #7f93ad; letter-spacing: 0.1em; max-width: min(680px, 86vw); line-height: 1.8; }
+  #file-hint { color: #ffb36b; font-size: 12px; letter-spacing: 0.06em; max-width: min(660px, 86vw); }
+  #title .goal {
+    max-width: min(660px, 86vw); margin: 0 auto; padding: 12px 16px; border-radius: 10px;
+    background: #0a1624b3; border: 1px solid #7cd3ff2e; color: #cfe2f4; font-size: clamp(12px, 1.5vw, 15px);
+    line-height: 1.85; letter-spacing: 0.04em; text-align: left;
+  }
+  #title .goal b { color: #9fd8ff; letter-spacing: 0.22em; text-transform: uppercase; font-size: 11px; margin-right: 8px; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 6; display: grid; place-content: center; gap: 14px;
+    padding: 24px; text-align: center; color: #f2f6ff;
+    background: radial-gradient(circle at 50% 40%, #0d1c2fd9, #050a12f2 78%);
+    font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; user-select: none;
+  }
+  #overlay.hidden, #overlay [hidden] { display: none; }
+  #overlay h1 {
+    margin: 0; font-size: clamp(28px, 6vw, 66px); letter-spacing: 0.14em;
+    text-shadow: 0 6px 0 #0b1220, 0 0 36px #7cd3ff88;
+  }
+  #overlay-time {
+    margin: 0; font-size: clamp(22px, 4vw, 40px); color: #9fd8ff; letter-spacing: 0.16em;
+    text-shadow: 0 0 26px #7cd3ff66;
+  }
+  #overlay p { margin: 0; color: #b9cde0; font-size: clamp(12px, 1.6vw, 16px); letter-spacing: 0.1em; }
+  #overlay button {
+    justify-self: center; margin-top: 8px; padding: 11px 22px; border-radius: 9px; cursor: pointer;
+    font: inherit; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #06121e;
+    background: #9fd8ff; border: 1px solid #cbeaff; box-shadow: 0 8px 24px #0007;
+    transition: transform 90ms ease, background 90ms ease;
+  }
+  #overlay button:hover { background: #c6e8ff; transform: translateY(-2px); }
+  #overlay button:active { transform: translateY(0); }
+  /* Above the hotbar: on a wide screen the line is long enough to run under it otherwise. */
+  #hint { position: fixed; left: 14px; bottom: 108px; margin: 0; color: #ffffffcc; font: 11px/1.5 ui-monospace, Menlo, monospace; text-shadow: 0 1px 3px #0008; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Skyfall Isles: a first-person voxel island world"></canvas>
+<div id="hud" class="hidden" aria-live="off">
+  <div id="chips">
+    <div class="chip"><span class="k">crystals</span><b id="hud-crystals">0/12</b></div>
+    <div class="chip"><span class="k">lives</span><b id="hud-lives">3</b></div>
+    <div class="chip" id="hud-gravity">
+      <span class="k">gravity</span>
+      <i id="hud-gravity-arrow" class="arrow normal">▼</i>
+      <b id="hud-gravity-value">normal</b>
+      <span class="bar"><i id="hud-gravity-bar" class="ready"></i></span>
+    </div>
+  </div>
+  <div id="crosshair"></div>
+  <p id="hint">wasd move &middot; space jump &middot; f flip gravity &middot; 1-5 block &middot; lmb break &middot; rmb place &middot; esc pause &middot; r restart</p>
+  <div id="hotbar">
+    <div class="slot selected"><span class="sw" style="background:#74b45a"></span><em>1</em><small>grass</small></div>
+    <div class="slot"><span class="sw" style="background:#8a6440"></span><em>2</em><small>dirt</small></div>
+    <div class="slot"><span class="sw" style="background:#8d95a3"></span><em>3</em><small>stone</small></div>
+    <div class="slot"><span class="sw" style="background:#7a5232"></span><em>4</em><small>wood</small></div>
+    <div class="slot"><span class="sw" style="background:#5aa94f"></span><em>5</em><small>leaves</small></div>
+  </div>
+</div>
+<div id="title" role="button" tabindex="0" aria-label="Skyfall Isles, click to play">
+  <h1>SKYFALL ISLES</h1>
+  <p>click to play</p>
+  <div class="goal">
+    <b>goal</b>Gather all 12 sky-crystals: eight on the islands below, four on the underside of the
+    mirror world above. Flip gravity with F, or build your way up. You have three lives — fall out of
+    the isles and you spend one.
+  </div>
+  <small>WASD walk &middot; mouse look &middot; space jump &middot; F flip gravity &middot; 1-5 pick block &middot; click break &middot; right-click place &middot; esc pause &middot; R restart</small>
+  <p id="file-hint" hidden>this page runs from a local server: <b>node main.ts --serve</b>, then open the address it prints</p>
+</div>
+<div id="overlay" class="hidden" aria-live="polite">
+  <h1 id="overlay-title">GAME OVER</h1>
+  <p id="overlay-time" hidden></p>
+  <p id="overlay-body"></p>
+  <button id="overlay-restart" type="button">restart (R)</button>
+</div>
+<script type="module" src="./src/main.js"></script>
+<script>
+  // Browsers refuse ES modules from a file:// page, which leaves a blank sky. Say why instead.
+  setTimeout(function () {
+    var hint = document.getElementById('file-hint');
+    if (hint && location.protocol === 'file:' && !window.__skyfall) hint.hidden = false;
+  }, 1200);
+</script>
+</body>
+</html>
